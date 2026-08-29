@@ -1,0 +1,9 @@
+# Compiled output
+/bin/
+
+# Eclipse
+.settings/
+*.class
+
+# OS
+.DS_Store
