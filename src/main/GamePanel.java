@@ -112,25 +112,6 @@ public class GamePanel extends JPanel implements Runnable{
 		this.setFocusable(true);
 		screenSelect=stageNum;
 		addMouseListener(click);
-//		
-//		if(screenSelect==1) {
-//			stage = new Stage1(this, player);
-//		}
-//		else if(screenSelect==2) {
-//			stage = new Stage2(this, player);
-//		}
-//		else if(screenSelect==3) {
-//			stage = new Stage3(this, player);
-//		}
-//		else if(screenSelect==4) {
-//			stage = new Stage4(this, player);
-//		}
-//		else if(screenSelect==5) {
-//			stage = new Stage5(this, player);
-//		}
-//		else {
-//			
-//		}
 		
 		if(bossAttacks.size()==0) {
 			hasBossAttacks=false;
@@ -185,18 +166,17 @@ public class GamePanel extends JPanel implements Runnable{
 					update();
 				//DRAW - draw updated informtion to the screen
 				} else if(player.getHealth()<=0){
-					stopMusic();
-					playSE(5);
-					//do death screen here <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+					// play the death sound once, then wait ~100 frames before showing the death screen
 					if(!done) {
+						stopMusic();
+						playSE(5);
 						deathTimer=0;
 						done=true;
 					}
-						if(deathTimer>100) {
-							screenSelect=7;//death screen
-							break; //UNDO SET TO NULL IN RESET METHOD<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-						}
-					
+					if(deathTimer>100) {
+						screenSelect=7;//death screen
+						break;
+					}
 				} else if(bossDead) {
 					stopMusic();
 					playSE(6);
@@ -216,17 +196,26 @@ public class GamePanel extends JPanel implements Runnable{
 				deathTimer++;
 				overallTimer++;
 				player.setSkid(false);
-				
+
 			}
-			
+
 			if (timer>=1000000000) {
-				System.out.println("Current FPS: " + drawCount);
 				drawCount = 0;
 				timer = 0;
-				
 			}
-			
-			
+
+			idle(delta);
+		}
+	}
+
+	//sleeps briefly when the next frame isn't due yet, so the loop doesn't max out a CPU core
+	private void idle(double delta) {
+		if(delta<1) {
+			try {
+				Thread.sleep(1);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
 		}
 	}
 	
@@ -260,8 +249,9 @@ public class GamePanel extends JPanel implements Runnable{
 						
 					} if(screenSelect>=1&&screenSelect<=5) {
 						break;
-					
+
 					}
+					idle(delta);
 				}
 			
 	}
@@ -276,13 +266,10 @@ public class GamePanel extends JPanel implements Runnable{
 	//updates game
 	private void gameUpdate() {
 		
-//		System.out.println(attacks.toString());
-//		System.out.println(bossAttacks.toString());
 		
 		//laser delay
 		if( keyH.enterPressed) {
 			if(laserTimer>=60*laserDelay) {
-//				movingEntities.add(lasers.remove(0));
 				movingEntities.add(new Laser(keyH, this, player));
 				((Laser)(movingEntities.get(movingEntities.size()-1))).setFire(true); //takes laser just added to end of array list & shoots it
 				((Laser)(movingEntities.get(movingEntities.size()-1))).setOutOfBounds(false);
@@ -325,6 +312,7 @@ public class GamePanel extends JPanel implements Runnable{
 		}
 		boolean ranOnce=false;
 		for(int i=0; i<movingEntities.size(); i++) {
+			boolean laserRemoved = false;
 			for(int j=0; j<stationaryEntities.size(); j++) {
 				//check for player-platform collsiions
 				if(movingEntities.get(i) instanceof Player) {
@@ -341,11 +329,12 @@ public class GamePanel extends JPanel implements Runnable{
 				}
 				//check for ninjaBoss-platform collsiions
 				if(movingEntities.get(i) instanceof NinjaBoss) {
-					if(movingEntities.get(i).touch(stationaryEntities.get(j), 3) && stationaryEntities.get(j) instanceof Platform) {
-						((NinjaBoss) movingEntities.get(i)).setTouchingPlat(true);
-						if(((NinjaBoss) movingEntities.get(i)).isFallPhase()) {
-							movingEntities.get(i).setY(stationaryEntities.get(j).getHitbox()[1]-120);
-							((NinjaBoss) movingEntities.get(i)).setMinY(stationaryEntities.get(j).getHitbox()[1]);
+					NinjaBoss ninja = (NinjaBoss) movingEntities.get(i);
+					//only the ninja's feet count for standing on a platform
+					if(stationaryEntities.get(j) instanceof Platform && ninja.touch(stationaryEntities.get(j), 3, ninja.getFeetHitbox())) {
+						ninja.setTouchingPlat(true);
+						if(ninja.isFallPhase()) {
+							ninja.land(stationaryEntities.get(j).getHitbox()[1]);
 							break;
 						}
 					}
@@ -353,17 +342,17 @@ public class GamePanel extends JPanel implements Runnable{
 				
 				
 				//checks laser collisions
-				else if(movingEntities.get(i) instanceof Laser) { //MAKE SURE THIS WORKS, ADDED AS MOVING ENTITIES INSTEAD OF LASER B/C NEED MORE THAN ONE LASER
+				else if(movingEntities.get(i) instanceof Laser) {
 					if(movingEntities.get(i).touch(stationaryEntities.get(j))) {
 						((Laser)(movingEntities.get(i))).setContinueShot(false);
 						((Laser)(movingEntities.get(i))).setFire(false);
-//						lasers.add((Laser)(movingEntities.remove(i)));
 						movingEntities.remove(i);
-						i--;
+						laserRemoved = true;
+						break; //this laser is gone, stop checking it
 					} else if(((Laser)(movingEntities.get(i))).isOutOfBounds()) {
-//						lasers.add((Laser)(movingEntities.remove(i)));
 						movingEntities.remove(i);
-						i--;
+						laserRemoved = true;
+						break;
 					}
 				}
 				//checks powerUp collisions
@@ -391,7 +380,7 @@ public class GamePanel extends JPanel implements Runnable{
 				else if (movingEntities.get(i) instanceof Boss) { //ADD ALL POWERUPS TO MOVING ENTITIES ARRAY
 					if(movingEntities.get(i).touch(player)) {
 						if(!endIFrames) {
-							player.setHealth(player.getHealth() - attacks.get(attackNum).getDamage());
+							player.setHealth(player.getHealth() - ((Boss) movingEntities.get(i)).getDamage());
 							tookDamage = true;
 							invincibilityFrames = 0;
 						}
@@ -400,37 +389,32 @@ public class GamePanel extends JPanel implements Runnable{
 					}
 				}
 			}
-			bossNumCounter=0;
+			if(laserRemoved) {
+				i--; //the next entity slid into slot i, so check slot i again
+				continue;
+			}
 			for(int k=0; k<movingEntities.size(); k++) {
-				//checks to see if there are bosses
-				if(movingEntities.get(k) instanceof Boss) {
-					bossNumCounter++;
-				}
 				//checks laser-moving entity collision
 				if(movingEntities.get(i) instanceof Laser) {
 					if(k!=i && movingEntities.get(i).touch(movingEntities.get(k))) {
 						if(movingEntities.get(k) instanceof Enemy || movingEntities.get(k) instanceof Boss) {
-							((Character) movingEntities.get(k)).setHealth(((Character) movingEntities.get(k)).getHealth() - 10);
-							if(((Character)movingEntities.get(k)) instanceof Boss) {
-								bossHit=true;//doesnt do anything yet, need to find a way to make boss display hit animation
-//								if(((Character) movingEntities.get(k)).getHealth()<=0 && !(stage instanceof Stage3)) {
-//									bossDead=true;
-//									//ifefuwhefhewfheiwfhueih
-//								}
+							Character target = (Character) movingEntities.get(k);
+							Laser laser = (Laser) movingEntities.get(i);
+							target.setHealth(target.getHealth() - 10);
+							if(target instanceof Boss) {
+								bossHit=true;
 							}
-							if(((Character) movingEntities.get(k)).getHealth()<=0) {
-								movingEntities.remove(k);
-								k--;
-								i--;
+							laser.setContinueShot(false);
+							laser.setFire(false);
+							//remove by object so shifting list indexes can't remove the wrong thing
+							int removedAtOrBeforeI = 1; //the laser itself
+							if(target.getHealth()<=0) {
+								if(k<i) removedAtOrBeforeI++;
+								movingEntities.remove(target);
 							}
-							
-							((Laser)(movingEntities.get(i))).setContinueShot(false);
-							((Laser)(movingEntities.get(i))).setFire(false);
-							movingEntities.remove(i);
-							i--;
-							
-							
-
+							movingEntities.remove(laser);
+							i -= removedAtOrBeforeI; //after i++ the loop resumes at the first unchecked entity
+							break; //a laser only hits one thing
 						}
 					}
 				//checks enemy-player collision
@@ -447,7 +431,13 @@ public class GamePanel extends JPanel implements Runnable{
 				}
 			}
 		}
-		//chcekcs player-attack collisions
+		bossNumCounter=0;
+		for(Entity e : movingEntities) {
+			if(e instanceof Boss) {
+				bossNumCounter++;
+			}
+		}
+		//checks player-attack collisions
 		if(player.touch(attacks.get(attackNum)) && !(attacks.get(attackNum) instanceof FallAttack)) {
 			if(!endIFrames) {
 				player.setHealth(player.getHealth() - attacks.get(attackNum).getDamage());
@@ -567,26 +557,7 @@ public class GamePanel extends JPanel implements Runnable{
 										break;
 									}
 									
-									try {
-										Thread.sleep(1000);
-									} catch (InterruptedException e) {
-										// TODO Auto-generated catch block
-										e.printStackTrace();
-									}
 									playMusic(screenSelect-1);
-//									this.setAttackCooldownChecker(0);
-//									this.setBossAttackCooldownChecker(0);
-//									this.setInvincibilityFrames(0);
-//									this.setShieldTimer(0);
-//									this.setPowerUpTimer(0);
-//									this.setLaserTimer(0);
-//									this.setBossCounter(0);
-//									this.setOverallTimer(0);
-//									deathTimer=0;
-//									this.setAttacking(false);
-//									this.setBossAttacking(false);
-//									this.setHasBossAttacks(true);
-//									this.setBossDead(false);
 									attackNum = 0;
 									bossAttackNum = 0;
 									attackCooldownSteps = Math.abs((attackCooldown-minAttackCooldown)/5);
@@ -628,9 +599,6 @@ public class GamePanel extends JPanel implements Runnable{
 	//cooldown method
 	private void cooldown() {
 		endIFrames = true;
-//		if(invincibilityFrames<5&&!player.isInvincible()) {
-//			player.setDirection("Dam" + player.getLeftRight());
-//		}
 		if(invincibilityFrames>=30) {
 			endIFrames = false;
 		}
@@ -929,24 +897,6 @@ public class GamePanel extends JPanel implements Runnable{
 	}
 
 
-//	public Health getHealth() {
-//		return health;
-//	}
-//
-//
-//	public void setHealth(Health health) {
-//		this.health = health;
-//	}
-//
-//
-//	public Shield getShield() {
-//		return shield;
-//	}
-//
-//
-//	public void setShield(Shield shield) {
-//		this.shield = shield;
-//	}
 
 
 	public int getPowerUpTimer() {

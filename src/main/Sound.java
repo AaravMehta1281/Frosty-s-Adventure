@@ -13,42 +13,47 @@ public class Sound {
 	URL soundURL[] = new URL[30];
 	
 	public Sound() {
-		soundURL[0] = getClass().getResource("/sound/Stage1.wav");
-		soundURL[1] = getClass().getResource("/sound/Stage2.wav");
-		soundURL[2] = getClass().getResource("/sound/Stage3.wav");
-		soundURL[3] = getClass().getResource("/sound/Stage4.wav");
-		soundURL[4] = getClass().getResource("/sound/Stage5.wav");
-		soundURL[5] = getClass().getResource("/sound/DeathSound.wav");
-		soundURL[6] = getClass().getResource("/sound/WinSound.wav");
+		soundURL[0] = getClass().getResource("/Sound/Stage1.wav");
+		soundURL[1] = getClass().getResource("/Sound/Stage2.wav");
+		soundURL[2] = getClass().getResource("/Sound/Stage3.wav");
+		soundURL[3] = getClass().getResource("/Sound/Stage4.wav");
+		soundURL[4] = getClass().getResource("/Sound/Stage5.wav");
+		soundURL[5] = getClass().getResource("/Sound/DeathSound.wav");
+		soundURL[6] = getClass().getResource("/Sound/WinSound.wav");
 		
 		
 	}
 	
 	public void setFile(int i) {
 		
-			AudioInputStream ais;
+			// release the previous clip so audio resources don't pile up
+			if(clip != null) {
+				clip.stop();
+				clip.close();
+				clip = null;
+			}
 			try {
-				ais = AudioSystem.getAudioInputStream(soundURL[i]);
+				AudioInputStream ais = AudioSystem.getAudioInputStream(soundURL[i]);
 				clip = AudioSystem.getClip();
 				clip.open(ais);
-
 			} catch (Exception e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
+				clip = null;
 			}
-			
-		
 	}
 	public void play() {
-		clip.start();
+		if(clip != null)
+			clip.start();
 	}
-	
+
 	public void loop() {
-		clip.loop(clip.LOOP_CONTINUOUSLY);
+		if(clip != null)
+			clip.loop(Clip.LOOP_CONTINUOUSLY);
 	}
-	
+
 	public void stop() {
-		clip.stop();
+		if(clip != null)
+			clip.stop();
 	}
 
 	public Clip getClip() {
