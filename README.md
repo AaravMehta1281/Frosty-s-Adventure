@@ -1,9 +1,8 @@
-# AP CSA Final Project — Boss Rush Platformer
+# Frosty's Adventure
 
-A 2D run-and-gun boss-fight game built in Java with Swing/AWT for the AP Computer
-Science A final project. Each of the five stages is a self-contained arena — with
-its own platforms, enemies, and hazards — built around a single themed boss.
-Defeat the boss to clear the stage.
+A 2D run-and-gun boss-rush platformer built in Java with Swing/AWT. Each of the
+five stages is a self-contained arena — with its own platforms, enemies, and
+hazards — built around a single themed boss. Defeat the boss to clear the stage.
 
 ![Gameplay demo: beating the Tree Boss in Stage 2, then losing to the UFO in Stage 5](demo.gif)
 
