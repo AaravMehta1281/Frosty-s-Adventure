@@ -5,6 +5,10 @@ Science A final project. Each of the five stages is a self-contained arena — w
 its own platforms, enemies, and hazards — built around a single themed boss.
 Defeat the boss to clear the stage.
 
+![Gameplay demo: beating the Tree Boss in Stage 2, then losing to the UFO in Stage 5](demo.gif)
+
+*Demo: defeating the Tree Boss (Stage 2), then a loss against the UFO (Stage 5).*
+
 ## Gameplay
 
 - **Five stages**, each with its own art, music, hazards, and boss:
