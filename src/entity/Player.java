@@ -102,10 +102,10 @@ public class Player extends Character {
 			gunshotRecoilR = ImageIO.read(getClass().getResourceAsStream("/player/gunShootingRight=Recoil=.png")); 
 			gunshotRecoilUpL = ImageIO.read(getClass().getResourceAsStream("/player/gunShootingUpLeft=Recoil=.png")); 
 			gunshotRecoilUpR = ImageIO.read(getClass().getResourceAsStream("/player/gunShootingUpRight=Recoil=.png")); 
-			gunNotShootingL = ImageIO.read(getClass().getResourceAsStream("/player/gunNotShootingLeft.png")); 
-			gunNotShootingR = ImageIO.read(getClass().getResourceAsStream("/player/gunNotShootingRight.png")); 
-			gunNotShootingUpL = ImageIO.read(getClass().getResourceAsStream("/player/gunNotShootingUpLeft.png")); 
-			gunNotShootingUpR = ImageIO.read(getClass().getResourceAsStream("/player/gunNotShootingUpRight.png")); 
+			gunNotShootingL = ImageIO.read(getClass().getResourceAsStream("/player/gunNOTShootingLeft.png")); 
+			gunNotShootingR = ImageIO.read(getClass().getResourceAsStream("/player/gunNOTShootingRight.png")); 
+			gunNotShootingUpL = ImageIO.read(getClass().getResourceAsStream("/player/gunNOTShootingUpLeft.png")); 
+			gunNotShootingUpR = ImageIO.read(getClass().getResourceAsStream("/player/gunNOTShootingUpRight.png")); 
 			deadL = ImageIO.read(getClass().getResourceAsStream("/player/deadFaceLeft.png")); 
 			deadR = ImageIO.read(getClass().getResourceAsStream("/player/deadFaceRight.png")); 
 			

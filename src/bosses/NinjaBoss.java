@@ -258,11 +258,28 @@ public class NinjaBoss extends Boss{
 			s.draw(g2);
 		}
 		drawHealth(g2);
-		
-		g2.drawRect(hit[0], hit[1], 120, 120);
-		
 	}
 	
+	
+	//box around just the ninja's feet, used for standing on platforms
+	//(the full 120px box is much wider than the feet, which let it stand on air)
+	public int[] getFeetHitbox() {
+		return new int[] {x+35, y, 50, scale};
+	}
+	
+	//called when the ninja lands on a platform: snap on top of it and end the fall
+	public void land(int platformTop) {
+		y = platformTop - scale;
+		minY = platformTop;
+		vertVelo = 0;
+		yGain = 0;
+		fallCounter = 0;
+		fallPhase = false;
+		jumpPhase = false;
+		jumpCooldown = false;
+		touchingPlat = true;
+		hit = new int[] {x,y,scale,scale};
+	}
 	
 	@Override
 	public void setHitbox(int x, int y, int w, int h) {
